@@ -1,0 +1,7 @@
+# どの PC・OS でクローンしても改行コードを LF に固定する。
+# （Windows の core.autocrlf=true で .sh が CRLF になると bash が動かず、
+#   tools/sync-shared.sh --check も誤検知するため）
+* text=auto eol=lf
+
+*.ps1 text eol=crlf
+*.zip binary

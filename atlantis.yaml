@@ -1,0 +1,280 @@
+# =============================================================================
+# atlantis.yaml
+#
+# 「どのファイルが変更されたとき、どのディレクトリの plan を自動実行するか」の定義。
+#
+# ポイント
+#   - 本番・準本番（msprod / xlprod1 / sbprod / demo とその親アカウント）には
+#     branch: /main/ を付けてある。feature ブランチでは autoplan が走らないので、
+#     手動実行は -d（ディレクトリ指定）を使う。
+#       atlantis plan -d envs/msprod/40.platform
+#   - 開発環境は autoplan が走る。再実行・個別 apply は -p（プロジェクト名）で指定する。
+#       atlantis plan  -p msdev/40.platform
+#       atlantis apply -p msdev/40.platform
+#   - when_modified に global_variables を足してはいけない。
+#     1 行のフラグ追加で全プロジェクトの plan が連鎖起動する。
+#     （global_variables は各ディレクトリに配布済みなので **/*.tf で既に拾える）
+# =============================================================================
+
+version: 3
+automerge: false
+parallel_plan: true
+parallel_apply: false
+
+projects:
+  - name: ms2-devacct/10.account-management
+    dir: accounts/ms2-devacct/10.account-management
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/account_management/**/*.tf"
+    enabled: true
+  - name: ms2-devacct/11.network
+    dir: accounts/ms2-devacct/11.network
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/network/**/*.tf"
+    enabled: true
+  - name: ms2-devacct/11.network_xldev
+    dir: accounts/ms2-devacct/11.network_xldev
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/network/**/*.tf"
+    enabled: true
+  - name: ms2-devacct/12.network_msstg
+    dir: accounts/ms2-devacct/12.network_msstg
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/network/**/*.tf"
+    enabled: true
+  - name: ms2-devacct/20.account-global-resources
+    dir: accounts/ms2-devacct/20.account-global-resources
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/account_global_resources/**/*.tf"
+    enabled: true
+  - name: ms2-devacct/30.iam-human-user
+    dir: accounts/ms2-devacct/30.iam-human-user
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/iam_human_user/**/*.tf"
+    enabled: true
+  - name: ms2-prodacct/10.account-management
+    dir: accounts/ms2-prodacct/10.account-management
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/account_management/**/*.tf"
+    enabled: true
+  - name: ms2-prodacct/11.network
+    dir: accounts/ms2-prodacct/11.network
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/network/**/*.tf"
+    enabled: true
+  - name: ms2-prodacct/11.network_xlprod1
+    dir: accounts/ms2-prodacct/11.network_xlprod1
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/network/**/*.tf"
+    enabled: true
+  - name: ms2-prodacct/20.account-global-resources
+    dir: accounts/ms2-prodacct/20.account-global-resources
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/account_global_resources/**/*.tf"
+    enabled: true
+  - name: ms2-prodacct/30.iam-human-user
+    dir: accounts/ms2-prodacct/30.iam-human-user
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/iam_human_user/**/*.tf"
+    enabled: true
+  - name: sb-prodacct/10.account-management
+    dir: accounts/sb-prodacct/10.account-management
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/account_management/**/*.tf"
+    enabled: true
+  - name: sb-prodacct/11.network
+    dir: accounts/sb-prodacct/11.network
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/network/**/*.tf"
+    enabled: true
+  - name: sb-prodacct/20.account-global-resources
+    dir: accounts/sb-prodacct/20.account-global-resources
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/account_global_resources/**/*.tf"
+    enabled: true
+  - name: demo/30.ops
+    dir: envs/demo/30.ops
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/ops/**/*.tf"
+    enabled: true
+  - name: demo/40.platform
+    dir: envs/demo/40.platform
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/platform/**/*.tf"
+    enabled: true
+  - name: msdev/30.ops
+    dir: envs/msdev/30.ops
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/ops/**/*.tf"
+    enabled: true
+  - name: msdev/40.platform
+    dir: envs/msdev/40.platform
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/platform/**/*.tf"
+    enabled: true
+  - name: msdev/41.db_clusters
+    dir: envs/msdev/41.db_clusters
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/db_cluster/**/*.tf"
+    enabled: true
+  - name: msdev/43.platform_lambda
+    dir: envs/msdev/43.platform_lambda
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/platform_lambda/**/*.tf"
+    enabled: true
+  - name: msprod/30.ops
+    dir: envs/msprod/30.ops
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/ops/**/*.tf"
+    enabled: true
+  - name: msprod/40.platform
+    dir: envs/msprod/40.platform
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/platform/**/*.tf"
+    enabled: true
+  - name: msprod/41.db_clusters
+    dir: envs/msprod/41.db_clusters
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/db_cluster/**/*.tf"
+    enabled: true
+  - name: msprod/43.platform_lambda
+    dir: envs/msprod/43.platform_lambda
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/platform_lambda/**/*.tf"
+    enabled: true
+  - name: msstg/30.ops
+    dir: envs/msstg/30.ops
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/ops/**/*.tf"
+    enabled: true
+  - name: msstg/40.platform
+    dir: envs/msstg/40.platform
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/platform/**/*.tf"
+    enabled: true
+  - name: msstg/41.db_clusters
+    dir: envs/msstg/41.db_clusters
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/db_cluster/**/*.tf"
+    enabled: true
+  - name: sbprod/30.ops
+    dir: envs/sbprod/30.ops
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/ops/**/*.tf"
+    enabled: true
+  - name: sbprod/40.platform
+    dir: envs/sbprod/40.platform
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/platform/**/*.tf"
+    enabled: true
+  - name: sbprod/41.db_clusters
+    dir: envs/sbprod/41.db_clusters
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/db_cluster/**/*.tf"
+    enabled: true
+  - name: uatdev/40.platform
+    dir: envs/uatdev/40.platform
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/platform/**/*.tf"
+    enabled: true
+  - name: xldev/40.platform
+    dir: envs/xldev/40.platform
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/platform/**/*.tf"
+    enabled: true
+  - name: xlprod1/40.platform
+    dir: envs/xlprod1/40.platform
+    branch: /main/
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/platform/**/*.tf"
+    enabled: true
+  - name: xlstg1/40.platform
+    dir: envs/xlstg1/40.platform
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/platform/**/*.tf"
+    enabled: true

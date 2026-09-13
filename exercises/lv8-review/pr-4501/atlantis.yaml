@@ -1,0 +1,12 @@
+# ============================================================
+# この PR での変更部分の抜粋（レビュー対象。わざと間違えてあります）
+# ============================================================
+
+  - name: msdev/40.platform
+    dir: envs/msdev/40.platform
+    autoplan:
+      when_modified:
+        - "**/*.tf"
+        - "../../../modules/platform/**/*.tf"
+        - "../../../global_variables/*.tf"
+    enabled: true
