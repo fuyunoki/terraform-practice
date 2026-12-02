@@ -8,6 +8,8 @@
 # 任意の環境変数
 #   ATLANTIS_BOT_LOGIN  Atlantisがplan結果を投稿するアカウント名（既定：atlantis-bot。要確認）
 #   INPUT_DIR           出力先（既定：/tmp/claude-review）
+#   STATIC_RESULTS_DIR  静的ツールの結果を置くフォルダ（既定：$INPUT_DIR/static）
+#                       ツールごとに「ツール名.txt」で置く。フォルダがない、または空なら「なし」と書く
 
 set -euo pipefail
 
@@ -15,6 +17,7 @@ set -euo pipefail
 : "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY を指定してください}"
 ATLANTIS_BOT_LOGIN="${ATLANTIS_BOT_LOGIN:-atlantis-bot}"
 INPUT_DIR="${INPUT_DIR:-/tmp/claude-review}"
+STATIC_RESULTS_DIR="${STATIC_RESULTS_DIR:-$INPUT_DIR/static}"
 PYTHON="${PYTHON:-python3}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
@@ -34,6 +37,17 @@ mkdir -p "$INPUT_DIR"
   echo "## plan結果"
   gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
     --jq ".[] | select(.user.login == \"$ATLANTIS_BOT_LOGIN\") | .body"
+  echo
+  echo "## 静的ツールの結果"
+  found=""
+  for result in "$STATIC_RESULTS_DIR"/*.txt; do
+    [ -f "$result" ] || continue
+    found="yes"
+    echo "### $(basename "$result" .txt)"
+    cat "$result"
+    echo
+  done
+  [ -n "$found" ] || echo "なし"
 } > "$INPUT_DIR/input.md"
 
 echo "作成しました：$INPUT_DIR/input.md"
