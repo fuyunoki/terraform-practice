@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": ["Read", "Grep", "Glob", "Agent"],
+    "deny": ["Bash", "Write", "Edit", "NotebookEdit", "WebFetch", "WebSearch"]
+  },
+  "hooks": {
+    "SubagentStop": [
+      {
+        "matcher": "viewpoint-review",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.github/claude-review/hooks/check_review.py\" viewpoint" }
+        ]
+      },
+      {
+        "matcher": "free-review",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.github/claude-review/hooks/check_review.py\" free" }
+        ]
+      }
+    ]
+  },
+  "env": {
+    "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP": "1000"
+  }
+}
